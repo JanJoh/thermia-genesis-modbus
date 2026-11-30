@@ -172,3 +172,32 @@ def test_demand_codes_follow_thermias_document():
             pump(FakeClient({address: raw})).async_update(only_registers=DEMAND)
         )
         assert data == {DEMAND[0]: text}, raw
+
+
+HOT_WATER = [
+    const.ATTR_INPUT_HOT_WATER_CONSUMED_ELECTRICAL_ENERGY,
+    const.ATTR_INPUT_HOT_WATER_DELIVERED_HEAT_ENERGY,
+    const.ATTR_INPUT_HOT_WATER_REPORTED_COP,
+    const.ATTR_INPUT_HOT_WATER_ENERGY_FROM_NATURAL_SOURCE,
+]
+# A Calibra Eco 8 on firmware 18.0.20, 2026-11-30: 1 kWh in, 3 out, COP 2.6, 2 from the borehole.
+RAW_HW = {**RAW, 336: 1, 337: 3, 338: 26, 339: 2}
+
+
+def test_hot_water_registers_are_scaled():
+    data = asyncio.run(pump(FakeClient(RAW_HW)).async_update(only_registers=HOT_WATER))
+    assert data == {
+        const.ATTR_INPUT_HOT_WATER_CONSUMED_ELECTRICAL_ENERGY: 1,
+        const.ATTR_INPUT_HOT_WATER_DELIVERED_HEAT_ENERGY: 3,
+        const.ATTR_INPUT_HOT_WATER_REPORTED_COP: 2.6,
+        const.ATTR_INPUT_HOT_WATER_ENERGY_FROM_NATURAL_SOURCE: 2,
+    }
+
+
+def test_a_pump_without_the_hot_water_block_keeps_its_heating_figures():
+    """Older firmware may refuse 336-339; 331-334 must survive that."""
+    client = FakeClient(RAW_HW, refuse={336})
+    data = asyncio.run(pump(client).async_update(only_registers=WANTED + HOT_WATER))
+    assert const.ATTR_INPUT_CONSUMED_ELECTRICAL_ENERGY in data
+    assert const.ATTR_INPUT_DELIVERED_HEAT_ENERGY in data
+    assert not any(name in data for name in HOT_WATER)

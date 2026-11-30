@@ -29,7 +29,7 @@ REGISTER_RANGES = {
     MODEL_MEGA: {
         REG_COIL: [[3, 28],[28, 59]],
         REG_DISCRETE_INPUT: [[0, 4], [9, 87], [199, 247]],
-        REG_INPUT: [[0, 100], [100, 174], [331, 334]],
+        REG_INPUT: [[0, 100], [100, 174], [331, 334], [336, 339]],
         REG_HOLDING: [[0, 115], [116,116], [124, 125], [199, 217], [239, 257], [299, 321]],
     },
     MODEL_INVERTER: {
@@ -39,7 +39,7 @@ REGISTER_RANGES = {
         #REG_HOLDING: [[0, 29], [30, 58], [59, 87], [88, 116], [199, 217], [239, 257], [299, 305]],
         REG_COIL: [[3, 41]],
         REG_DISCRETE_INPUT: [[0,3], [9, 45], [46, 83], [199, 247]],
-        REG_INPUT: [[0, 174], [331, 334]],
+        REG_INPUT: [[0, 174], [331, 334], [336, 339]],
         REG_HOLDING: [[0, 115],[116,116],[124, 125],[199, 217], [239, 257], [299, 305]],
     }
 }
@@ -347,6 +347,10 @@ ATTR_INPUT_CONSUMED_ELECTRICAL_ENERGY = "input_consumed_electrical_energy"
 ATTR_INPUT_DELIVERED_HEAT_ENERGY = "input_delivered_heat_energy"
 ATTR_INPUT_REPORTED_COP = "input_reported_cop"
 ATTR_INPUT_ENERGY_FROM_NATURAL_SOURCE = "input_energy_from_natural_source"
+ATTR_INPUT_HOT_WATER_CONSUMED_ELECTRICAL_ENERGY = "input_hot_water_consumed_electrical_energy"
+ATTR_INPUT_HOT_WATER_DELIVERED_HEAT_ENERGY = "input_hot_water_delivered_heat_energy"
+ATTR_INPUT_HOT_WATER_REPORTED_COP = "input_hot_water_reported_cop"
+ATTR_INPUT_HOT_WATER_ENERGY_FROM_NATURAL_SOURCE = "input_hot_water_energy_from_natural_source"
 ATTR_HOLDING_OPERATIONAL_MODE = "holding_operational_mode"
 ATTR_HOLDING_MAX_LIMITATION = "holding_max_limitation"
 ATTR_HOLDING_MIN_LIMITATION = "holding_min_limitation"
@@ -1097,6 +1101,17 @@ REGISTERS = {
         { KEY_ADDRESS: 333, KEY_REG_TYPE: REG_INPUT, KEY_SCALE: 10, KEY_DATATYPE: TYPE_UINT, MODEL_MEGA: True, MODEL_INVERTER: True },
     ATTR_INPUT_ENERGY_FROM_NATURAL_SOURCE:
         { KEY_ADDRESS: 334, KEY_REG_TYPE: REG_INPUT, KEY_SCALE: 1, KEY_DATATYPE: TYPE_UINT, MODEL_MEGA: True, MODEL_INVERTER: True },
+    # The same four figures for hot water. Not in any Thermia document; first seen
+    # on firmware 18.0.20 (a Calibra Eco 8, 2026-11-28). Their own read block, so a
+    # pump that refuses them still reports the heating figures above.
+    ATTR_INPUT_HOT_WATER_CONSUMED_ELECTRICAL_ENERGY:
+        { KEY_ADDRESS: 336, KEY_REG_TYPE: REG_INPUT, KEY_SCALE: 1, KEY_DATATYPE: TYPE_UINT, MODEL_MEGA: True, MODEL_INVERTER: True },
+    ATTR_INPUT_HOT_WATER_DELIVERED_HEAT_ENERGY:
+        { KEY_ADDRESS: 337, KEY_REG_TYPE: REG_INPUT, KEY_SCALE: 1, KEY_DATATYPE: TYPE_UINT, MODEL_MEGA: True, MODEL_INVERTER: True },
+    ATTR_INPUT_HOT_WATER_REPORTED_COP:
+        { KEY_ADDRESS: 338, KEY_REG_TYPE: REG_INPUT, KEY_SCALE: 10, KEY_DATATYPE: TYPE_UINT, MODEL_MEGA: True, MODEL_INVERTER: True },
+    ATTR_INPUT_HOT_WATER_ENERGY_FROM_NATURAL_SOURCE:
+        { KEY_ADDRESS: 339, KEY_REG_TYPE: REG_INPUT, KEY_SCALE: 1, KEY_DATATYPE: TYPE_UINT, MODEL_MEGA: True, MODEL_INVERTER: True },
     ATTR_HOLDING_OPERATIONAL_MODE:
         { KEY_ADDRESS: 0, KEY_REG_TYPE: REG_HOLDING, KEY_SCALE: 1, KEY_DATATYPE: TYPE_INT, MODEL_MEGA: True, MODEL_INVERTER: True },
     ATTR_HOLDING_MAX_LIMITATION:
