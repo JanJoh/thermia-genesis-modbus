@@ -325,6 +325,11 @@ class ThermiaGenesis:  # pylint:disable=too-many-instance-attributes
                                 status_str = "Pool"
                             elif val == 7:
                                 status_str = "Anti legionella"
+                            elif val == 8:
+                                # Thermia's Modbus doc: 5 is active cooling,
+                                # 8 passive. "Cool" is kept for 5 so existing
+                                # automations and history still match.
+                                status_str = "Passive cooling"
                             elif val == 98:
                                 status_str = "Standby"
                             elif val == 99:

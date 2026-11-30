@@ -146,3 +146,29 @@ def test_electric_meter_kwh_total_is_low_word_first_and_tenths():
         const.ATTR_INPUT_ELECTRIC_METER_L1_POWER: 1150,
         const.ATTR_INPUT_ELECTRIC_METER_KWH_TOTAL: 123456.7,
     }
+
+
+DEMAND = [const.ATTR_INPUT_FIRST_PRIORITISED_DEMAND]
+
+
+def test_demand_codes_follow_thermias_document():
+    """Footnote 1 on the demand registers in Thermia's Modbus document."""
+    address = const.REGISTERS[DEMAND[0]][const.KEY_ADDRESS]
+    expected = {
+        1: "Manual Operation",
+        2: "Defrost",
+        3: "Hot water",
+        4: "Heat",
+        5: "Cool",
+        6: "Pool",
+        7: "Anti legionella",
+        8: "Passive cooling",
+        98: "Standby",
+        99: "No demand",
+        100: "OFF",
+    }
+    for raw, text in expected.items():
+        data = asyncio.run(
+            pump(FakeClient({address: raw})).async_update(only_registers=DEMAND)
+        )
+        assert data == {DEMAND[0]: text}, raw
