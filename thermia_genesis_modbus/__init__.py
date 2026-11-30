@@ -39,6 +39,13 @@ class ThermiaConnectionError(ThermiaException):
     pass
 
 
+class ThermiaWriteError(ThermiaException):
+    """The pump did not accept a write, or it never reached the pump."""
+
+    def __init__(self, message):
+        super().__init__(message, message)
+
+
 def num_to_bin(value):
     if value > -1:
         return value
@@ -67,8 +74,10 @@ class ThermiaGenesis:  # pylint:disable=too-many-instance-attributes
 
     async def async_set(self, register, value):  # pylint:disable=too-many-branches
         """Write data to heat pump."""
-        ret_value = await self._set_data(register, value)
-        self._client.close()
+        try:
+            return await self._set_data(register, value)
+        finally:
+            self._client.close()
 
     async def async_update(
         self, register_types=REG_TYPES, only_registers=None
@@ -152,26 +161,42 @@ class ThermiaGenesis:  # pylint:disable=too-many-instance-attributes
                 )
 
         await asyncio.sleep(self._delay)
+        if regtype == REG_COIL:
+            written = value
+            _LOGGER.debug(f"Set {regtype} register at {address} value {value}")
+            write = self._client.write_single_coil
+        elif regtype == REG_HOLDING:
+            written = int(value * scale)
+            if meta[KEY_DATATYPE] == TYPE_INT:
+                written = num_to_bin(written)
+            _LOGGER.debug(
+                f"Set {regtype} register at {address} value {written} ({value}) {scale}"
+            )
+            write = self._client.write_single_register
+        else:
+            raise ThermiaWriteError(f"{register} is not a writable register")
+
+        # pyModbusTCP returns True once the pump has echoed the write back, and
+        # None otherwise -- refused, timed out or dropped. Anything else used to
+        # be ignored, so a setting the pump never took looked as if it had.
         try:
-            if regtype == REG_COIL:
-                _LOGGER.debug(
-                    f"Set {regtype} register at {address} value {value} ({value})"
-                )
-                self._client.write_single_coil(address, value)
-            elif regtype == REG_HOLDING:
-                converted_value = int(value * scale)
-                if meta[KEY_DATATYPE] == TYPE_INT:
-                    converted_value = num_to_bin(converted_value)
-                _LOGGER.debug(
-                    f"Set {regtype} register at {address} value {converted_value} ({value}) {scale}"
-                )
-                self._client.write_single_register(address, converted_value)
-            else:
-                raise "This register can not be changed"
-        except Exception as e:
-            _LOGGER.error(f"exception: {e}")
-            print(traceback.format_exc())
+            accepted = write(address, written)
+        except Exception as e:  # the transport raising is a failed write too
+            raise ThermiaWriteError(
+                f"Writing {register} ({regtype} {address}) failed: {e}"
+            ) from e
+        if not accepted:
+            raise ThermiaWriteError(
+                f"The pump did not accept {value} for {register} "
+                f"({regtype} {address}): {self._write_failure()}"
+            )
         return value
+
+    def _write_failure(self):
+        """Describe why the last write failed, as far as the client knows."""
+        if self._client.last_error() == MB_EXCEPT_ERR:
+            return f"Modbus exception: {self._client.last_except_txt()}"
+        return f"error code {self._client.last_error()}"
 
     async def _get_data(self, registers):
         """Retreive data from heat pump."""
