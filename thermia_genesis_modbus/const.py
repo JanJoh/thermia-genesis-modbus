@@ -1101,8 +1101,9 @@ REGISTERS = {
         { KEY_ADDRESS: 333, KEY_REG_TYPE: REG_INPUT, KEY_SCALE: 10, KEY_DATATYPE: TYPE_UINT, MODEL_MEGA: True, MODEL_INVERTER: True },
     ATTR_INPUT_ENERGY_FROM_NATURAL_SOURCE:
         { KEY_ADDRESS: 334, KEY_REG_TYPE: REG_INPUT, KEY_SCALE: 1, KEY_DATATYPE: TYPE_UINT, MODEL_MEGA: True, MODEL_INVERTER: True },
-    # The same four figures for hot water. Not in any Thermia document; first seen
-    # on firmware 18.0.20 (a Calibra Eco 8, 2026-11-28). Their own read block, so a
+    # The same four figures for hot water. Not in any Thermia document; present on
+    # firmware 17.3.145 (a 2026-11-04 dump has the COP at 3.3) and 18.0.20 (a Calibra
+    # Eco 8, 2026-11-28). Their own read block, so a
     # pump that refuses them still reports the heating figures above.
     ATTR_INPUT_HOT_WATER_CONSUMED_ELECTRICAL_ENERGY:
         { KEY_ADDRESS: 336, KEY_REG_TYPE: REG_INPUT, KEY_SCALE: 1, KEY_DATATYPE: TYPE_UINT, MODEL_MEGA: True, MODEL_INVERTER: True },
